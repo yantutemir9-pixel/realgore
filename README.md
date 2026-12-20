@@ -29,3 +29,8 @@ JDK 21 + Gradle 9.2+ kur, sonra klasörde: `gradle build` -> `build/libs/realgor
 - Suya girince kıyafet/silah/ekran kanı temizlenir, suda kırmızı bulut oluşur.
 - Uyuyup kalkınca morluk ve kesikler gider, kıyafet kanı kalır.
 - Ölen mob/oyuncu kaybolmak yerine ceset olarak 10 sn kalır, sonra toz olur.
+
+## 1.1.0
+- Yerdeki kan ve vücuttaki yaralar artık parçacık değil, gerçek lekeler (oyunun kendi display varlıkları):
+  yere yatık kan lekeleri, vücuda yapışan kesik/morluk izleri, kıyafette kan lekeleri.
+- Parçacık efektleri azaltıldı, sadece damlayan kan parçacığı kaldı.
