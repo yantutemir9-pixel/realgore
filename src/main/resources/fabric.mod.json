@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "realgore",
+  "version": "${version}",
+  "name": "Real Gore",
+  "description": "Client-side realistic gore: weapon-dependent wounds, bruises, bleeding, blood-stained clothes, water washing, ragdoll corpses.",
+  "authors": ["RealGore"],
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["dev.realgore.RealGoreClient"]
+  },
+  "mixins": [
+    { "config": "realgore.mixins.json", "environment": "client" }
+  ],
+  "depends": {
+    "fabricloader": ">=0.18.0",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
