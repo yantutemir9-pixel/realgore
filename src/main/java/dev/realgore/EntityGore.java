@@ -18,8 +18,13 @@ public final class EntityGore {
     public void add(Wound w) {
         wounds.add(w);
         while (wounds.size() > 14) {
-            wounds.remove(0);
+            wounds.remove(0).dead = true;
         }
+    }
+
+    public void clearWounds() {
+        for (Wound w : wounds) w.dead = true;
+        wounds.clear();
     }
 
     /** Max severity in a region. cutLike=true -> cuts / nosebleeds, false -> bruises. */

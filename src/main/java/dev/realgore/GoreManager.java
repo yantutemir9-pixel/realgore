@@ -192,18 +192,24 @@ public final class GoreManager {
                 g.headPunches++;
                 if (g.headPunches >= 3 && lz > 0) {
                     float hh = (float) v.getBbHeight();
-                    g.add(new Wound(Wound.Type.NOSE, Region.HEAD, 0f, hh * 0.87f, (float) Math.max(0.15, v.getBbWidth() * 0.35),
-                            0.6f, 320, 6000));
+                    Wound nw = new Wound(Wound.Type.NOSE, Region.HEAD, 0f, hh * 0.87f, (float) Math.max(0.15, v.getBbWidth() * 0.35),
+                            0.6f, 320, 6000);
+                    g.add(nw);
+                    DecalManager.attachWound(lv, v, nw);
                     GoreFx.spray(lv, v.position().add(0, hh * 0.87, 0).add(look(v).scale(v.getBbWidth() * 0.35)),
                             look(v), 4, 0.10f, wet, false);
                 }
             }
             if (bleed >= 0.12f) {
-                g.add(new Wound(Wound.Type.CUT, reg, lx, (float) dy, lz, Math.min(1.5f, bleed),
-                        (int) (40 + bleed * 240), 12000));
+                Wound cw = new Wound(Wound.Type.CUT, reg, lx, (float) dy, lz, Math.min(1.5f, bleed),
+                        (int) (40 + bleed * 240), 12000);
+                g.add(cw);
+                DecalManager.attachWound(lv, v, cw);
             }
             if (bruise >= 0.18f) {
-                g.add(new Wound(Wound.Type.BRUISE, reg, lx, (float) dy, lz, Math.min(1.5f, bruise), 0, 12000));
+                Wound bw = new Wound(Wound.Type.BRUISE, reg, lx, (float) dy, lz, Math.min(1.5f, bruise), 0, 12000);
+                g.add(bw);
+                DecalManager.attachWound(lv, v, bw);
             }
             g.clothBlood = Math.min(1f, g.clothBlood + bleed * 0.22f * (fatal ? 1.8f : 1f));
         }
@@ -317,7 +323,7 @@ public final class GoreManager {
         CorpseManager.processPending(lv);
         resolvePending();
         tickStates(lv, p);
-        GoreFx.tickStains(lv, p.position());
+        DecalManager.tick(lv);
         CorpseManager.tick(lv);
         tickLocal(p);
         ScreenGore.tick();
@@ -364,6 +370,7 @@ public final class GoreManager {
             while (wi.hasNext()) {
                 Wound w = wi.next();
                 if (--w.life <= 0) {
+                    w.dead = true;
                     wi.remove();
                     continue;
                 }
@@ -378,10 +385,10 @@ public final class GoreManager {
                         GoreFx.addStain(lv, e.getX() + R.nextGaussian() * 0.15, e.getZ() + R.nextGaussian() * 0.15, e.getY(),
                                 0.12f + 0.12f * w.severity, 900);
                     }
-                } else if (w.type == Wound.Type.BRUISE && Math.floorMod(le.tickCount + w.id, 50) == 0) {
-                    GoreFx.bruiseMote(lv, worldPos(le, w));
                 }
             }
+
+            if (near && bloodType(le) == 1) DecalManager.syncCloth(lv, le, g);
 
             // blood-soaked clothes drip a little
             if (near && !wet && g.clothBlood > 0.3f && R.nextFloat() < 0.02f * g.clothBlood) {
@@ -422,7 +429,7 @@ public final class GoreManager {
         if (wasSleeping && !sl) {
             // slept: bruises and cuts heal, blood on the clothes stays
             EntityGore g = STATES.get(p.getId());
-            if (g != null) g.wounds.clear();
+            if (g != null) g.clearWounds();
             ScreenGore.healBruises();
         }
         wasSleeping = sl;

@@ -71,8 +71,6 @@ public final class GoreFx {
             if (bone) {
                 put(lv, chunkBone, p.x + ox, p.y + oy, p.z + oz, vx, vy, vz);
                 if (i % 3 == 0) put(lv, dust(0xE8E4D0, 0.8f), p.x + ox, p.y + oy, p.z + oz, vx * 0.5, vy * 0.5, vz * 0.5);
-            } else if (i % 3 == 0) {
-                put(lv, dust(redVar(), 0.9f + R.nextFloat() * 0.8f), p.x + ox, p.y + oy, p.z + oz, vx, vy, vz);
             } else {
                 put(lv, R.nextInt(3) == 0 ? chunkDark : chunkRed, p.x + ox, p.y + oy, p.z + oz, vx, vy, vz);
             }
@@ -120,33 +118,17 @@ public final class GoreFx {
         }
     }
 
-    // ---------------------------------------------------------------- ground stains
-
-    private static final class Stain {
-        double x, y, z;
-        float r;
-        int life, max;
-    }
-
-    private static final List<Stain> STAINS = new ArrayList<>();
+    // ---------------------------------------------------------------- ground stains (real decals)
 
     public static void clear() {
-        STAINS.clear();
+        DecalManager.clear();
     }
 
     public static void addStain(ClientLevel lv, double x, double z, double fromY, float radius, int life) {
         if (!GoreConfig.groundStains) return;
         double gy = groundY(lv, x, fromY, z);
         if (Double.isNaN(gy)) return;
-        if (STAINS.size() >= 140) STAINS.remove(0);
-        Stain s = new Stain();
-        s.x = x;
-        s.y = gy + 0.03;
-        s.z = z;
-        s.r = radius;
-        s.life = life;
-        s.max = life;
-        STAINS.add(s);
+        DecalManager.addGround(lv, x, gy, z, radius, life);
     }
 
     private static double groundY(ClientLevel lv, double x, double y, double z) {
@@ -164,27 +146,5 @@ public final class GoreFx {
             }
         }
         return Double.NaN;
-    }
-
-    /** Long-lived pools: re-emitted dark red specks lying just above the floor. */
-    public static void tickStains(ClientLevel lv, Vec3 ref) {
-        Iterator<Stain> it = STAINS.iterator();
-        while (it.hasNext()) {
-            Stain s = it.next();
-            if (--s.life <= 0) {
-                it.remove();
-                continue;
-            }
-            if (ref.distanceToSqr(s.x, s.y, s.z) > 28 * 28) continue;
-            float fade = s.life < 200 ? s.life / 200f : 1f;
-            float n = (0.3f + s.r * 1.4f) * fade * GoreConfig.bloodAmount;
-            int k = (int) n + (R.nextFloat() < n - (int) n ? 1 : 0);
-            for (int i = 0; i < k; i++) {
-                double a = R.nextDouble() * Math.PI * 2;
-                double d = Math.sqrt(R.nextDouble()) * s.r;
-                int rgb = (0x55 + R.nextInt(0x30)) << 16;
-                put(lv, dust(rgb, 0.7f + s.r * 0.7f), s.x + Math.cos(a) * d, s.y, s.z + Math.sin(a) * d, 0, 0, 0);
-            }
-        }
     }
 }
