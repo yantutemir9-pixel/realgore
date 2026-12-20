@@ -65,7 +65,6 @@ public final class CorpseManager {
         if (PENDING.isEmpty()) return;
         for (LivingEntity e : new ArrayList<>(PENDING)) {
             if (lv.getEntity(e.getId()) != null) continue; // something else already took the id
-            e.unsetRemoved();
             e.setUUID(UUID.randomUUID());
             lv.addEntity(e);
             e.setDeltaMovement(Vec3.ZERO);
